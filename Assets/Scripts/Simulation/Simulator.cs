@@ -456,7 +456,7 @@ namespace DLS.Simulation
 
 					break;
 				}
-				case ChipType.dev_Ram_8Bit:
+				case ChipType.Ram_8Bit:
 				{
 					uint addressPin = chip.InputPins[0].State;
 					uint dataPin = chip.InputPins[1].State;

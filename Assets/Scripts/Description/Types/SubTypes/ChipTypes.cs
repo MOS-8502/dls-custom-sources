@@ -11,7 +11,7 @@ namespace DLS.Description
 		Pulse,
 
 		// ---- Memory ----
-		dev_Ram_8Bit,
+		Ram_8Bit,
 		Rom_256x16,
 
 		// ---- Displays ----
