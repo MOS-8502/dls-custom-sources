@@ -10,7 +10,21 @@ namespace DLS.Description
 		static readonly Dictionary<ChipType, string> Names = new()
 		{
 			// ---- Basic Chips ----
-			{ ChipType.Nand, "NAND" },
+			{ ChipType.Not, "NOT" },
+			{ ChipType.And, "AND" },
+			{ ChipType.Or, "OR" },
+			{ ChipType.Xor, "XOR" },
+			{ ChipType.Nor, "NOR" },
+			{ ChipType.Xnor, "XNOR" },
+			{ ChipType.And3, "AND3" },
+			{ ChipType.And4, "AND4" },
+			{ ChipType.And8, "AND8" },
+            { ChipType.Or3, "OR3" },
+            { ChipType.Or4, "OR4" },
+            { ChipType.Or5, "OR5" },
+            { ChipType.Or6, "OR6" },
+            { ChipType.Or8, "OR8" },
+            { ChipType.Nand, "NAND" },
 			{ ChipType.Clock, "CLOCK" },
 			{ ChipType.Pulse, "PULSE" },
 			{ ChipType.TriStateBuffer, "3-STATE BUFFER" },

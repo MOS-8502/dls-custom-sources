@@ -23,8 +23,22 @@ namespace DLS.Game
 				CreateInputOrOutputPin(ChipType.Out_8Bit),
 				CreateInputKeyChip(),
 				// ---- Basic Chips ----
-				CreateNand(),
-				CreateTristateBuffer(),
+				CreateNot(),
+				CreateAnd(),
+				CreateOr(),
+				CreateXor(),
+				CreateNor(),
+				CreateXnor(),
+				CreateAnd3(),
+				CreateAnd4(),
+				CreateAnd8(),
+                CreateNand(),
+                CreateOr3(),
+                CreateOr4(),
+                CreateOr5(),
+                CreateOr6(),
+                CreateOr8(),
+                CreateTristateBuffer(),
 				CreateClock(),
 				CreatePulse(),
 				// ---- Memory ----
@@ -55,18 +69,135 @@ namespace DLS.Game
 			};
 		}
 
-		static ChipDescription CreateNand()
+        static ChipDescription CreateNot()
 		{
-			Color col = new(0.73f, 0.26f, 0.26f);
-			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 8), GridSize * 4);
+			Color col = new(0.40f, 0.45f, 0.50f);
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 3);
+			PinDescription[] inputPins = { CreatePinDescription("IN", 0) };
+			PinDescription[] outputPins = { CreatePinDescription("OUT", 1) };
+			return CreateBuiltinChipDescription(ChipType.Not, size, col, inputPins, outputPins);
+        }
+        static ChipDescription CreateAnd()
+        {
+            Color col = new(0.12f, 0.45f, 0.75f);
+            Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 4);
 
-			PinDescription[] inputPins = { CreatePinDescription("IN B", 0), CreatePinDescription("IN A", 1) };
-			PinDescription[] outputPins = { CreatePinDescription("OUT", 2) };
+            PinDescription[] inputPins = { CreatePinDescription("IN B", 0), CreatePinDescription("IN A", 1) };
+            PinDescription[] outputPins = { CreatePinDescription("OUT", 2) };
 
-			return CreateBuiltinChipDescription(ChipType.Nand, size, col, inputPins, outputPins);
+            return CreateBuiltinChipDescription(ChipType.And, size, col, inputPins, outputPins);
+        }
+		static ChipDescription CreateOr()
+		{
+            Color col = new(0.90f, 0.50f, 0.10f);
+            Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 4);
+
+            PinDescription[] inputPins = { CreatePinDescription("IN B", 0), CreatePinDescription("IN A", 1) };
+            PinDescription[] outputPins = { CreatePinDescription("OUT", 2) };
+
+            return CreateBuiltinChipDescription(ChipType.Or, size, col, inputPins, outputPins);
+        }
+        static ChipDescription CreateXor()
+        {
+            Color col = new(0.55f, 0.25f, 0.85f);
+            Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 4);
+            PinDescription[] inputPins = { CreatePinDescription("IN B", 0), CreatePinDescription("IN A", 1) };
+            PinDescription[] outputPins = { CreatePinDescription("OUT", 2) };
+            return CreateBuiltinChipDescription(ChipType.Xor, size, col, inputPins, outputPins);
+        }
+        static ChipDescription CreateNor()
+        {
+            Color col = new(1.00f, 0.75f, 0.40f);
+            Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 4);
+            PinDescription[] inputPins = { CreatePinDescription("IN B", 0), CreatePinDescription("IN A", 1) };
+            PinDescription[] outputPins = { CreatePinDescription("OUT", 2) };
+            return CreateBuiltinChipDescription(ChipType.Nor, size, col, inputPins, outputPins);
+        }
+        static ChipDescription CreateXnor()
+        {
+            Color col = new(0.85f, 0.45f, 0.95f);
+            Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 4);
+            PinDescription[] inputPins = { CreatePinDescription("IN B", 0), CreatePinDescription("IN A", 1) };
+            PinDescription[] outputPins = { CreatePinDescription("OUT", 2) };
+            return CreateBuiltinChipDescription(ChipType.Xnor, size, col, inputPins, outputPins);
+        }
+		static ChipDescription CreateAnd3()
+		{
+            Color col = new(0.15f, 0.55f, 0.90f);
+            Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 6);
+            PinDescription[] inputPins = { CreatePinDescription("IN C",0), CreatePinDescription("IN B", 1), CreatePinDescription("IN A", 2) };
+            PinDescription[] outputPins = { CreatePinDescription("OUT", 3) };
+            return CreateBuiltinChipDescription(ChipType.And3, size, col, inputPins, outputPins);
+        }
+		static ChipDescription CreateAnd4()
+			{
+			Color col = new(0.05f, 0.35f, 0.70f);
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 8);
+			PinDescription[] inputPins = { CreatePinDescription("IN D", 0), CreatePinDescription("IN C", 1), CreatePinDescription("IN B", 2), CreatePinDescription("IN A", 3) };
+			PinDescription[] outputPins = { CreatePinDescription("OUT", 4) };
+			return CreateBuiltinChipDescription(ChipType.And4, size, col, inputPins, outputPins);
+        }
+		static ChipDescription CreateAnd8()
+		{
+			Color col = new(0.02f, 0.15f, 0.45f);
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 16);
+			PinDescription[] inputPins = { CreatePinDescription("IN H", 0), CreatePinDescription("IN G", 1), CreatePinDescription("IN F", 2), CreatePinDescription("IN E", 3), CreatePinDescription("IN D", 4), CreatePinDescription("IN C", 5), CreatePinDescription("IN B", 6), CreatePinDescription("IN A", 7) };
+			PinDescription[] outputPins = { CreatePinDescription("OUT", 8) };
+			return CreateBuiltinChipDescription(ChipType.And8, size, col, inputPins, outputPins);
 		}
+		static ChipDescription CreateOr3()
+		{
+			Color col = new(1.00f, 0.75f, 0.20f);
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 6);
+			PinDescription[] inputPins = { CreatePinDescription("IN C", 0), CreatePinDescription("IN B", 1), CreatePinDescription("IN A", 2) };
+			PinDescription[] outputPins = { CreatePinDescription("OUT", 3) };
+			return CreateBuiltinChipDescription(ChipType.Or3, size, col, inputPins, outputPins);
+        }
+		static ChipDescription CreateOr4()
+		{
+			Color col = new(0.95f, 0.55f, 0.10f);
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 8);
+			PinDescription[] inputPins = { CreatePinDescription("IN D", 0), CreatePinDescription("IN C", 1), CreatePinDescription("IN B", 2), CreatePinDescription("IN A", 3) };
+			PinDescription[] outputPins = { CreatePinDescription("OUT", 4) };
+			return CreateBuiltinChipDescription(ChipType.Or4, size, col, inputPins, outputPins);
+		}
+		static ChipDescription CreateOr5()
+		{
+			Color col = new(0.90f, 0.40f, 0.05f);
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 10);
+			PinDescription[] inputPins = { CreatePinDescription("IN E", 0), CreatePinDescription("IN D", 1), CreatePinDescription("IN C", 2), CreatePinDescription("IN B", 3), CreatePinDescription("IN A", 4) };
+			PinDescription[] outputPins = { CreatePinDescription("OUT", 5) };
+			return CreateBuiltinChipDescription(ChipType.Or5, size, col, inputPins, outputPins);
+        }
+		static ChipDescription CreateOr6()
+		{
+			Color col = new(0.80f, 0.30f, 0.02f);
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 12);
+			PinDescription[] inputPins = { CreatePinDescription("IN F", 0), CreatePinDescription("IN E", 1), CreatePinDescription("IN D", 2), CreatePinDescription("IN C", 3), CreatePinDescription("IN B", 4), CreatePinDescription("IN A", 5) };
+			PinDescription[] outputPins = { CreatePinDescription("OUT", 6) };
+			return CreateBuiltinChipDescription(ChipType.Or6, size, col, inputPins, outputPins);
+        }
+        // Color col = new(0.70f, 0.20f, 0.00f);
+        static ChipDescription CreateOr8()
+		{
+			Color col = new(0.55f, 0.15f, 0.00f);
+			Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 16);
+			PinDescription[] inputPins = { CreatePinDescription("IN H", 0), CreatePinDescription("IN G", 1), CreatePinDescription("IN F", 2), CreatePinDescription("IN E", 3), CreatePinDescription("IN D", 4), CreatePinDescription("IN C", 5), CreatePinDescription("IN B", 6), CreatePinDescription("IN A", 7) };
+			PinDescription[] outputPins = { CreatePinDescription("OUT", 8) };
+			return CreateBuiltinChipDescription(ChipType.Or8, size, col, inputPins, outputPins);
+        }
+        static ChipDescription CreateNand()
+		{
+        Color col = new(0.35f, 0.70f, 0.90f);
+        Vector2 size = new(CalculateGridSnappedWidth(GridSize * 5), GridSize * 4);
 
-		static ChipDescription CreateBuzzer()
+        PinDescription[] inputPins = { CreatePinDescription("IN B", 0), CreatePinDescription("IN A", 1) };
+        PinDescription[] outputPins = { CreatePinDescription("OUT", 2) };
+
+        return CreateBuiltinChipDescription(ChipType.Nand, size, col, inputPins, outputPins);
+        }
+
+        static ChipDescription CreateBuzzer()
 		{
 			Color col = new(0, 0, 0);
 

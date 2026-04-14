@@ -227,8 +227,111 @@ namespace DLS.Simulation
 		{
 			switch (chip.ChipType)
 			{
-				// ---- Process Built-in chips ----
-				case ChipType.Nand:
+				case ChipType.Not:
+				{
+					chip.OutputPins[0].State = (ushort)(1 ^ chip.InputPins[0].State);
+					break;
+                }
+				case ChipType.And:
+				{
+                    chip.OutputPins[0].State = (ushort)((chip.InputPins[0].State & chip.InputPins[1].State) & 1);
+                    break;
+                }
+				case ChipType.Or:
+				{ 
+					chip.OutputPins[0].State = (ushort)((chip.InputPins[0].State | chip.InputPins[1].State) & 1);
+					break;
+                }
+				case ChipType.Xor:
+				{
+					chip.OutputPins[0].State = (ushort)((chip.InputPins[0].State ^ chip.InputPins[1].State) & 1);
+					break;
+                }
+				case ChipType.Nor:
+				{
+					chip.OutputPins[0].State = (ushort)(1 ^ (chip.InputPins[0].State | chip.InputPins[1].State));
+					break;
+                }
+				case ChipType.Xnor:
+				{
+					chip.OutputPins[0].State = (ushort)(1 ^ (chip.InputPins[0].State ^ chip.InputPins[1].State));
+					break;
+                }
+				case ChipType.And3:
+				{
+					chip.OutputPins[0].State = (ushort)((chip.InputPins[0].State
+														& chip.InputPins[1].State
+														& chip.InputPins[2].State) & 1);
+					break;
+                }
+				case ChipType.And4:
+				{
+					chip.OutputPins[0].State = (ushort)((chip.InputPins[0].State 
+														& chip.InputPins[1].State 
+														& chip.InputPins[2].State 
+														& chip.InputPins[3].State) & 1);
+					break;
+                }
+				case ChipType.And8:
+				{
+					chip.OutputPins[0].State = (ushort)((chip.InputPins[0].State
+														& chip.InputPins[1].State
+														& chip.InputPins[2].State
+														& chip.InputPins[3].State
+														& chip.InputPins[4].State
+														& chip.InputPins[5].State
+														& chip.InputPins[6].State
+														& chip.InputPins[7].State) & 1);
+					break;
+                }
+					case ChipType.Or3:
+					{
+						chip.OutputPins[0].State = (ushort)((chip.InputPins[0].State
+															| chip.InputPins[1].State
+															| chip.InputPins[2].State) & 1);
+						break;
+                    }
+					case ChipType.Or4:
+					{
+						chip.OutputPins[0].State = (ushort)((chip.InputPins[0].State
+															| chip.InputPins[1].State
+															| chip.InputPins[2].State
+															| chip.InputPins[3].State) & 1);
+						break;
+                    }
+					case ChipType.Or5:
+					{
+						chip.OutputPins[0].State = (ushort)((chip.InputPins[0].State
+															| chip.InputPins[1].State
+															| chip.InputPins[2].State
+															| chip.InputPins[3].State
+															| chip.InputPins[4].State) & 1);
+						break;
+                    }
+					case ChipType.Or6:
+                    {
+						chip.OutputPins[0].State = (ushort)((chip.InputPins[0].State
+															| chip.InputPins[1].State
+															| chip.InputPins[2].State
+															| chip.InputPins[3].State
+															| chip.InputPins[4].State
+															| chip.InputPins[5].State) & 1);
+						break;
+                    }
+					case ChipType.Or8:
+					{
+						chip.OutputPins[0].State = (ushort)((chip.InputPins[0].State
+															| chip.InputPins[1].State
+															| chip.InputPins[2].State
+															| chip.InputPins[3].State
+															| chip.InputPins[4].State
+															| chip.InputPins[5].State
+															| chip.InputPins[6].State
+															| chip.InputPins[7].State) & 1);
+						break;
+                    }
+                // ---- Process Built-in chips ----
+                case ChipType.Nand:
 				{
 					uint nandOp = 1 ^ (chip.InputPins[0].State & chip.InputPins[1].State);
 					chip.OutputPins[0].State = (ushort)(nandOp & 1);
