@@ -77,8 +77,23 @@ namespace DLS.Simulation
 					InternalState[i] = BitConverter.ToUInt32(randomBytes);
 				}
 			}
-			// Load in serialized persistent state (rom data, etc.)
-			else if (internalState is { Length: > 0 })
+			else if (ChipType is ChipType.FastRegister_8Bit)
+			{
+				InternalState = new uint[1 + 1]; // 8 bit register, but we use a whole uint for convenience and +1 for clock state (to allow edge-trigger behaviour)
+				InternalState[0] = (uint)Simulator.rng.Next() & 0xff;
+            }
+			else if (ChipType is ChipType.FastTimer_16Bit)
+			{
+                // [0] = counter (0..0xFFFF)
+                // [1] = reload (0..0xFFFF)
+                // [2] = underflowLatch (0/1)
+                // [3] = paused (0/1)
+                // [^1] = prevClk (0/1)
+                InternalState = new uint[5];
+                Array.Clear(InternalState, 0, InternalState.Length);
+            }
+            // Load in serialized persistent state (rom data, etc.)
+            else if (internalState is { Length: > 0 })
 			{
 				InternalState = new uint[internalState.Length];
 				UpdateInternalState(internalState);

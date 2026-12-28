@@ -35,7 +35,7 @@ namespace DLS.Description
 			{ ChipType.Split_4To1Bit, "4-1BIT" },
 			{ ChipType.Split_8To1Bit, "8-1BIT" },
 			{ ChipType.Split_8To4Bit, "8-4BIT" },
-			{ ChipType.Merge_4To8Bit, "4-8BIT" },
+            { ChipType.Merge_4To8Bit, "4-8BIT" },
 			{ ChipType.Merge_1To8Bit, "1-8BIT" },
 			{ ChipType.Merge_1To4Bit, "1-4BIT" },
 
@@ -53,18 +53,21 @@ namespace DLS.Description
 			{ ChipType.In_1Bit, "IN-1" },
 			{ ChipType.In_4Bit, "IN-4" },
 			{ ChipType.In_8Bit, "IN-8" },
-			{ ChipType.Out_1Bit, "OUT-1" },
+            { ChipType.Out_1Bit, "OUT-1" },
 			{ ChipType.Out_4Bit, "OUT-4" },
 			{ ChipType.Out_8Bit, "OUT-8" },
-			{ ChipType.Key, "KEY" },
+            { ChipType.Key, "KEY" },
 			// ---- Buses ----
 			{ ChipType.Bus_1Bit, "BUS-1" },
 			{ ChipType.Bus_4Bit, "BUS-4" },
 			{ ChipType.Bus_8Bit, "BUS-8" },
-			{ ChipType.BusTerminus_1Bit, "BUS-TERMINUS-1" },
+            { ChipType.BusTerminus_1Bit, "BUS-TERMINUS-1" },
 			{ ChipType.BusTerminus_4Bit, "BUS-TERMINUS-4" },
-			{ ChipType.BusTerminus_8Bit, "BUS-TERMINUS-8" }
-		};
+			{ ChipType.BusTerminus_8Bit, "BUS-TERMINUS-8" },
+			// ---- Custom ----
+			{ ChipType.FastRegister_8Bit, "FAST REGISTER 8BIT" },
+			{ ChipType.FastTimer_16Bit, "FAST TIMER 2x8BIT" }
+        };
 
 		public static string GetName(ChipType type) => Names[type];
 
@@ -83,7 +86,7 @@ namespace DLS.Description
 				ChipType.Bus_1Bit => ChipType.BusTerminus_1Bit,
 				ChipType.Bus_4Bit => ChipType.BusTerminus_4Bit,
 				ChipType.Bus_8Bit => ChipType.BusTerminus_8Bit,
-				_ => throw new Exception("No corresponding bus terminus found for type: " + type)
+                _ => throw new Exception("No corresponding bus terminus found for type: " + type)
 			};
 		}
 
@@ -96,7 +99,7 @@ namespace DLS.Description
 					PinBitCount.Bit1 => ChipType.In_1Bit,
 					PinBitCount.Bit4 => ChipType.In_4Bit,
 					PinBitCount.Bit8 => ChipType.In_8Bit,
-					_ => throw new Exception("No input pin type found for bitcount: " + numBits)
+                    _ => throw new Exception("No input pin type found for bitcount: " + numBits)
 				};
 			}
 
@@ -105,7 +108,7 @@ namespace DLS.Description
 				PinBitCount.Bit1 => ChipType.Out_1Bit,
 				PinBitCount.Bit4 => ChipType.Out_4Bit,
 				PinBitCount.Bit8 => ChipType.Out_8Bit,
-				_ => throw new Exception("No output pin type found for bitcount: " + numBits)
+                _ => throw new Exception("No output pin type found for bitcount: " + numBits)
 			};
 		}
 

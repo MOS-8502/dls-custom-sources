@@ -50,7 +50,7 @@ namespace DLS.Description
 		Out_4Bit,
 		Out_8Bit,
 
-		Key,
+        Key,
 
 		// ---- Buses ----
 		Bus_1Bit,
@@ -59,9 +59,13 @@ namespace DLS.Description
 		BusTerminus_4Bit,
 		Bus_8Bit,
 		BusTerminus_8Bit,
-		
-		// ---- Audio ----
-		Buzzer
 
-	}
+        // ---- Audio ----
+        Buzzer,
+
+        // ---- Custom ----
+		FastRegister_8Bit,
+		FastTimer_16Bit,
+
+    }
 }

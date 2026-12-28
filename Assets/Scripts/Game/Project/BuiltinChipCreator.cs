@@ -21,7 +21,7 @@ namespace DLS.Game
 				CreateInputOrOutputPin(ChipType.Out_4Bit),
 				CreateInputOrOutputPin(ChipType.In_8Bit),
 				CreateInputOrOutputPin(ChipType.Out_8Bit),
-				CreateInputKeyChip(),
+                CreateInputKeyChip(),
 				// ---- Basic Chips ----
 				CreateNot(),
 				CreateAnd(),
@@ -49,7 +49,7 @@ namespace DLS.Game
 				CreateBitConversionChip(ChipType.Split_8To4Bit, PinBitCount.Bit8, PinBitCount.Bit4, 1, 2),
 				CreateBitConversionChip(ChipType.Split_8To1Bit, PinBitCount.Bit8, PinBitCount.Bit1, 1, 8),
 
-				CreateBitConversionChip(ChipType.Merge_1To8Bit, PinBitCount.Bit1, PinBitCount.Bit8, 8, 1),
+                CreateBitConversionChip(ChipType.Merge_1To8Bit, PinBitCount.Bit1, PinBitCount.Bit8, 8, 1),
 				CreateBitConversionChip(ChipType.Merge_1To4Bit, PinBitCount.Bit1, PinBitCount.Bit4, 4, 1),
 				CreateBitConversionChip(ChipType.Merge_4To8Bit, PinBitCount.Bit4, PinBitCount.Bit8, 2, 1),
 				// ---- Displays ----
@@ -65,7 +65,10 @@ namespace DLS.Game
 				CreateBus(PinBitCount.Bit8),
 				CreateBusTerminus(PinBitCount.Bit8),
 				// ---- Audio ----
-				CreateBuzzer()
+				CreateBuzzer(),
+				// ---- Fast operations ----
+				CreateFastRegister(PinBitCount.Bit8),
+				CreateFastTimer(),
 			};
 		}
 
@@ -290,7 +293,49 @@ namespace DLS.Game
 			return CreateBuiltinChipDescription(ChipType.Pulse, size, col, inputPins, outputPins);
 		}
 
-		static ChipDescription CreateBitConversionChip(ChipType chipType, PinBitCount bitCountIn, PinBitCount bitCountOut, int numIn, int numOut)
+		static ChipDescription CreateFastRegister(PinBitCount bitCount)
+		{
+			Color col = new(0.9f, 0.5f, 0.1f);
+			Vector2 size = new(GridSize * 17, GridSize * 8);
+			PinDescription[] inputPins =
+			{
+				CreatePinDescription("DATA IN", 0, bitCount),
+				CreatePinDescription("STORE", 1),
+				CreatePinDescription("CLOCK", 2),
+			};
+			PinDescription[] outputPins =
+			{
+				CreatePinDescription("DATA OUT", 3, bitCount)
+			};
+			return CreateBuiltinChipDescription(ChipType.FastRegister_8Bit, size, col, inputPins, outputPins);
+        }
+
+        static ChipDescription CreateFastTimer()
+        {
+            Color col = new(0.0f, 0.0f, 0.0f);
+            Vector2 size = new(GridSize * 16, GridSize * 16);
+
+            PinDescription[] inputPins =
+            {
+		        CreatePinDescription("DATA IN", 0, PinBitCount.Bit8),
+		        CreatePinDescription("LOAD HI", 1, PinBitCount.Bit1),
+		        CreatePinDescription("LOAD LO", 2, PinBitCount.Bit1),
+		        CreatePinDescription("CLK", 3, PinBitCount.Bit1),
+		        CreatePinDescription("FREEZE", 4, PinBitCount.Bit1),
+		        CreatePinDescription("RST", 5, PinBitCount.Bit1),
+				CreatePinDescription("RELOAD", 6, PinBitCount.Bit1),
+            };
+            PinDescription[] outputPins =
+            {
+		        CreatePinDescription("COUNT HI", 7, PinBitCount.Bit8),
+				CreatePinDescription("COUNT LO", 8, PinBitCount.Bit8),
+				CreatePinDescription("ZERO", 9, PinBitCount.Bit1),
+				CreatePinDescription("UNDERFLOW", 10, PinBitCount.Bit1),
+			};
+
+            return CreateBuiltinChipDescription(ChipType.FastTimer_16Bit, size, col, inputPins, outputPins);
+        }
+        static ChipDescription CreateBitConversionChip(ChipType chipType, PinBitCount bitCountIn, PinBitCount bitCountOut, int numIn, int numOut)
 		{
 			PinDescription[] inputPins = new PinDescription[numIn];
 			PinDescription[] outputPins = new PinDescription[numOut];
@@ -450,7 +495,7 @@ namespace DLS.Game
 				PinBitCount.Bit1 => new Vector2(GridSize * 2, GridSize * 2),
 				PinBitCount.Bit4 => new Vector2(GridSize * 2, GridSize * 3),
 				PinBitCount.Bit8 => new Vector2(GridSize * 2, GridSize * 4),
-				_ => throw new Exception("Bus bit count not implemented")
+                _ => throw new Exception("Bus bit count not implemented")
 			};
 		}
 
@@ -461,7 +506,7 @@ namespace DLS.Game
 				PinBitCount.Bit1 => ChipType.Bus_1Bit,
 				PinBitCount.Bit4 => ChipType.Bus_4Bit,
 				PinBitCount.Bit8 => ChipType.Bus_8Bit,
-				_ => throw new Exception("Bus bit count not implemented")
+                _ => throw new Exception("Bus bit count not implemented")
 			};
 
 			string name = ChipTypeHelper.GetName(type);
@@ -510,7 +555,7 @@ namespace DLS.Game
 				PinBitCount.Bit1 => ChipType.BusTerminus_1Bit,
 				PinBitCount.Bit4 => ChipType.BusTerminus_4Bit,
 				PinBitCount.Bit8 => ChipType.BusTerminus_8Bit,
-				_ => throw new Exception("Bus bit count not implemented")
+                _ => throw new Exception("Bus bit count not implemented")
 			};
 
 			ChipDescription busOrigin = CreateBus(bitCount);
@@ -540,7 +585,7 @@ namespace DLS.Game
 			};
 		}
 
-		static PinDescription CreatePinDescription(string name, int id, PinBitCount bitCount = PinBitCount.Bit1) =>
+        static PinDescription CreatePinDescription(string name, int id, PinBitCount bitCount = PinBitCount.Bit1) =>
 			new(
 				name,
 				id,

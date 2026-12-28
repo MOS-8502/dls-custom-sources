@@ -609,8 +609,80 @@ namespace DLS.Simulation
 					audioState.RegisterNote(freqIndex, (uint)volumeIndex);
 					break;
 				}
-				// ---- Bus types ----
-				default:
+				// ---- Custom ----
+				case ChipType.FastRegister_8Bit:
+				{
+					uint dataInPin = chip.InputPins[0].State;
+					uint storePin = chip.InputPins[1].State;
+					uint clockPin = chip.InputPins[2].State;
+
+                    // Detect clock rising edge
+                    bool clock = PinState.FirstBitHigh(clockPin);
+                    bool isRisingEdge = clock && chip.InternalState[^1] == 0;
+                    chip.InternalState[^1] = clock ? 1u : 0;
+
+					if (isRisingEdge && PinState.FirstBitHigh(storePin))
+						chip.InternalState[0] = dataInPin;
+                        
+					chip.OutputPins[0].State = (ushort)chip.InternalState[0];
+					break;
+                }
+				case ChipType.FastTimer_16Bit:
+				{
+                    uint dataIn = chip.InputPins[0].State & 0xFFu;
+                    bool loadLo = PinState.FirstBitHigh(chip.InputPins[1].State);
+                    bool loadHi = PinState.FirstBitHigh(chip.InputPins[2].State);
+                    bool clock = PinState.FirstBitHigh(chip.InputPins[3].State);
+                    bool stop = PinState.FirstBitHigh(chip.InputPins[4].State);
+                    bool reset = PinState.FirstBitHigh(chip.InputPins[5].State);
+                    bool autoReload = PinState.FirstBitHigh(chip.InputPins[6].State);
+
+                    bool isRisingEdge = clock && chip.InternalState[^1] == 0;
+                    chip.InternalState[^1] = clock ? 1u : 0u;
+
+                    if (reset) {
+                        chip.InternalState[0] = 0u;
+                        chip.InternalState[1] = 0u;
+                        chip.InternalState[2] = 0u;
+                        chip.InternalState[3] = 0u;
+                    } else {
+                        if (isRisingEdge) {
+                            chip.InternalState[2] = 0u;
+
+                            if (loadLo) {
+                                chip.InternalState[0] = (chip.InternalState[1] & 0xFF00u) | dataIn;
+                                chip.InternalState[1] = chip.InternalState[0];
+								chip.InternalState[3] = 1u;
+                            }
+                            if (loadHi) {
+	                            chip.InternalState[0] = (chip.InternalState[1] & 0x00FFu) | (dataIn << 8);
+                                chip.InternalState[1] = chip.InternalState[0];
+								chip.InternalState[3] = 0u;
+                            }
+							bool paused = chip.InternalState[3] != 0u;
+
+                            if (!paused && !stop && !loadLo && !loadHi) {
+                                uint counter = chip.InternalState[0] & 0xFFFFu;
+                                if (counter == 0u) {
+                                    chip.InternalState[2] = 1u;
+                                    chip.InternalState[0] = autoReload ? (chip.InternalState[1] & 0xFFFFu) : 0xFFFFu;
+                                }
+                                else {
+                                    chip.InternalState[0] = counter - 1u;
+                                }
+                            }
+                        }
+                    }
+
+                    uint outCounter = chip.InternalState[0] & 0xFFFFu;
+                    chip.OutputPins[0].State = outCounter & 0xFFu;
+                    chip.OutputPins[1].State = (outCounter >> 8) & 0xFFu;
+                    chip.OutputPins[2].State = outCounter == 0u ? 1u : 0u;
+                    chip.OutputPins[3].State = chip.InternalState[2];
+                    break;
+				}
+                // ---- Bus types ----
+                default:
 				{
 					if (ChipTypeHelper.IsBusOriginType(chip.ChipType))
 					{
@@ -620,8 +692,8 @@ namespace DLS.Simulation
 
 					break;
 				}
-			}
-		}
+            }
+        }
 
 		public static SimChip BuildSimChip(ChipDescription chipDesc, ChipLibrary library)
 		{
