@@ -64,7 +64,13 @@ namespace DLS.Description
         Buzzer,
 
         // ---- Custom ----
-		FastRegister_8Bit,
+		In_16Bit,
+		Out_16Bit,
+		Bus_16Bit,
+		BusTerminus_16Bit,
+		Split_16To8Bit,
+		Merge_8To16Bit,
+        FastRegister_8Bit,
 		FastTimer_16Bit,
 
     }

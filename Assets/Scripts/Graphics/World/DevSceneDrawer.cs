@@ -588,12 +588,16 @@ namespace DLS.Graphics
 			{
 				Draw1BitDevPin(devPin);
 			}
+			else if (devPin.BitCount == PinBitCount.Bit16)
+			{
+				Draw16BitDevPin(devPin);
+			}
 			else
 			{
 				DrawMultiBitDevPin(devPin);
 			}
 		}
-
+		
 		public static void Draw1BitDevPin(DevPinInstance devPin)
 		{
 			// Line between state display and pin
@@ -621,6 +625,166 @@ namespace DLS.Graphics
 			// Draw pin and handle
 			DrawPin(devPin.Pin);
 			DrawPinHandle(devPin, devPin.HandlePosition, devPin.GetHandleSize());
+		}
+		
+		// Maski segmentów 0..F: bit 0=A, 1=B, 2=C, 3=D, 4=E, 5=F, 6=G, 7=DP (8. segment - kropka)
+		static readonly byte[] HexTo7Seg =
+		{
+			0x3F, // 0
+			0x06, // 1
+			0x5B, // 2
+			0x4F, // 3
+			0x66, // 4
+			0x6D, // 5
+			0x7D, // 6
+			0x07, // 7
+			0x7F, // 8
+			0x6F, // 9
+			0x77, // A
+			0x7C, // b
+			0x39, // C
+			0x5E, // d
+			0x79, // E
+			0x71  // F
+		};
+
+		public static void Draw16BitDevPin(DevPinInstance devPin)
+		{
+			// Linia łącząca panel z punktem podłączenia przewodu
+			Draw.Line(devPin.StateDisplayPosition, devPin.PinPosition, 0.03f, Color.black);
+
+			Vector2 panelSize = devPin.StateGridSize;
+			Vector2 centre = devPin.StateDisplayPosition;
+			Draw.Quad(centre, panelSize, Color.black);
+
+			bool mouseOverPanel = InputHelper.MouseInsideBounds_World(centre, panelSize);
+			bool isInteractable = controller.CanInteractWithPinStateDisplay && devPin.IsInputPin;
+
+			if (mouseOverPanel && isInteractable)
+			{
+				InteractionState.NotifyUnspecifiedElementUnderMouse();
+			}
+
+			float h = MultiBitPinStateDisplaySquareSize; // 1h
+			float bitCellW = Bit16PinBitCellWidth;
+			float nibbleW = 4f * bitCellW;
+			float nibbleGap = Bit16PinNibbleGap;
+			float contentW = 4f * nibbleW + 3f * nibbleGap;
+
+			float leftX = centre.x - contentW * 0.5f;
+			float dispRowCentreY = centre.y + 0.5f * h; // Górny wiersz: wysokość 2h
+			float bitRowCentreY = centre.y - 1.0f * h;  // Dolny wiersz: wysokość 1h
+
+			const float cellMargin = 0.018f;
+			Vector2 bitDrawSize = new(bitCellW - cellMargin, h - cellMargin);
+			Vector2 dispBoxSize = new(nibbleW - cellMargin, 2f * h - cellMargin);
+
+			// Dla wejść na edytowanym układzie bierzemy PlayerInputState (działa natychmiast także na pauzie)
+			uint rawState = devPin.IsInputPin && canEditViewedChip ? devPin.Pin.PlayerInputState : devPin.Pin.State;
+			ushort bitStates = PinState.GetBitStates(rawState);
+			ushort tristateFlags = PinState.GetTristateFlags(rawState);
+
+			Color screenBgCol = new(0.05f, 0.05f, 0.055f);
+			Color segOnCol = devPin.Pin.GetColHigh();
+			Color segOffCol = new(0.12f, 0.11f, 0.12f);
+			Color segTriCol = devPin.Pin.GetColLow();
+
+			for (int col = 0; col < 4; col++)
+			{
+				int nibbleIdx = 3 - col; // 3 (MSB: bity 15..12) .. 0 (LSB: bity 3..0)
+				int shift = nibbleIdx * 4;
+				float colLeftX = leftX + col * (nibbleW + nibbleGap);
+
+				// ---- Górny wiersz (2h): wyświetlacz 8-segmentowy ----
+				Vector2 dispCentre = new(colLeftX + nibbleW * 0.5f, dispRowCentreY);
+				Draw.Quad(dispCentre, dispBoxSize, screenBgCol);
+
+				int nibbleVal = (bitStates >> shift) & 0xF;
+				int nibbleTri = (tristateFlags >> shift) & 0xF;
+
+				byte segMask;
+				Color activeCol = segOnCol;
+
+				if (nibbleTri == 0)
+				{
+					segMask = HexTo7Seg[nibbleVal];
+					// 8. segment (kropka DP) po drugiej cyfrze oddziela starszy bajt od młodszego (np. FF.0A)
+					if (col == 1) segMask |= 0x80;
+				}
+				else if (nibbleTri == 0xF)
+				{
+					// Cały półbajt odłączony (High-Z) -> przygaszona środkowa kreska '-'
+					segMask = 0x40;
+					activeCol = segTriCol;
+				}
+				else
+				{
+					// Częściowy High-Z w półbajcie -> kreska '-' oraz kropka DP
+					segMask = 0x40 | 0x80;
+					activeCol = segTriCol;
+				}
+
+				Draw8SegmentDigit(dispCentre, dispBoxSize, segMask, activeCol, segOffCol);
+
+				// ---- Dolny wiersz (1h): 4 klikalne bity pod wyświetlaczem ----
+				for (int sub = 0; sub < 4; sub++)
+				{
+					int bitIndex = shift + (3 - sub);
+					Vector2 bitPos = new(colLeftX + bitCellW * (sub + 0.5f), bitRowCentreY);
+
+					bool mouseOverBit = InputHelper.MouseInsideBounds_World(bitPos, bitDrawSize);
+					bool interactingWithBit = mouseOverBit && isInteractable;
+					Color bitCol = devPin.Pin.GetStateCol(bitIndex, interactingWithBit, canEditViewedChip);
+
+					if (interactingWithBit)
+					{
+						InteractionState.NotifyUnspecifiedElementUnderMouse();
+						if (InputHelper.IsMouseDownThisFrame(MouseButton.Left))
+						{
+							controller.ToggleDevPinState(devPin, bitIndex);
+						}
+					}
+
+					Draw.Quad(bitPos, bitDrawSize, bitCol);
+				}
+			}
+
+			DrawPin(devPin.Pin);
+			DrawPinHandle(devPin, devPin.HandlePosition, devPin.GetHandleSize());
+		}
+
+		static void Draw8SegmentDigit(Vector2 boxCentre, Vector2 boxSize, byte mask, Color onCol, Color offCol)
+		{
+			float digitHeight = boxSize.y * 0.82f;
+			float digitWidth = Mathf.Min(boxSize.x * 0.66f, digitHeight * 0.56f);
+			float segThickness = digitWidth * 0.20f;
+
+			// Lekkie przesunięcie cyfry w lewo robi symetryczne miejsce na 8. segment (DP)
+			Vector2 centre = boxCentre + Vector2.left * (segThickness * 0.55f);
+
+			float horizWidth = digitWidth - segThickness * 0.8f;
+			float regionHeight = digitHeight - segThickness;
+			float vertHeight = regionHeight * 0.5f - segThickness * 0.22f;
+
+			Vector2 segHoriz = new(horizWidth, segThickness);
+			Vector2 segVert = new(segThickness, vertHeight);
+			Vector2 offsetX = Vector2.right * (horizWidth * 0.5f);
+			Vector2 offsetY = Vector2.up * (regionHeight * 0.25f);
+
+			// Segmenty poziome: A (góra), G (środek), D (dół)
+			Draw.Diamond(centre + Vector2.up * (regionHeight * 0.5f), segHoriz, (mask & 0x01) != 0 ? onCol : offCol);
+			Draw.Diamond(centre, segHoriz, (mask & 0x40) != 0 ? onCol : offCol);
+			Draw.Diamond(centre - Vector2.up * (regionHeight * 0.5f), segHoriz, (mask & 0x08) != 0 ? onCol : offCol);
+
+			// Segmenty pionowe: F (lewy góra), E (lewy dół), B (prawy góra), C (prawy dół)
+			Draw.Diamond(centre - offsetX + offsetY, segVert, (mask & 0x20) != 0 ? onCol : offCol);
+			Draw.Diamond(centre - offsetX - offsetY, segVert, (mask & 0x10) != 0 ? onCol : offCol);
+			Draw.Diamond(centre + offsetX + offsetY, segVert, (mask & 0x02) != 0 ? onCol : offCol);
+			Draw.Diamond(centre + offsetX - offsetY, segVert, (mask & 0x04) != 0 ? onCol : offCol);
+
+			// 8. segment: kropka DP w prawym dolnym rogu
+			Vector2 dpPos = centre + new Vector2(horizWidth * 0.5f + segThickness * 0.85f, -regionHeight * 0.5f);
+			Draw.Point(dpPos, segThickness * 0.48f, (mask & 0x80) != 0 ? onCol : offCol);
 		}
 
 		public static void DrawMultiBitDevPin(DevPinInstance devPin)

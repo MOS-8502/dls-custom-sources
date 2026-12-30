@@ -65,6 +65,13 @@ namespace DLS.Description
 			{ ChipType.BusTerminus_4Bit, "BUS-TERMINUS-4" },
 			{ ChipType.BusTerminus_8Bit, "BUS-TERMINUS-8" },
 			// ---- Custom ----
+
+			{ ChipType.Split_16To8Bit, "16-8BIT" },
+			{ ChipType.Merge_8To16Bit, "8-16BIT" },
+			{ ChipType.In_16Bit, "IN-16" },
+			{ ChipType.Out_16Bit, "OUT-16" },
+			{ ChipType.Bus_16Bit, "BUS-16" },
+			{ ChipType.BusTerminus_16Bit , "BUS-TERMINUS-16"},
 			{ ChipType.FastRegister_8Bit, "FAST REGISTER 8BIT" },
 			{ ChipType.FastTimer_16Bit, "FAST TIMER 2x8BIT" }
         };
@@ -73,9 +80,9 @@ namespace DLS.Description
 
 		public static bool IsBusType(ChipType type) => IsBusOriginType(type) || IsBusTerminusType(type);
 
-		public static bool IsBusOriginType(ChipType type) => type is ChipType.Bus_1Bit or ChipType.Bus_4Bit or ChipType.Bus_8Bit;
+		public static bool IsBusOriginType(ChipType type) => type is ChipType.Bus_1Bit or ChipType.Bus_4Bit or ChipType.Bus_8Bit or ChipType.Bus_16Bit;
 
-		public static bool IsBusTerminusType(ChipType type) => type is ChipType.BusTerminus_1Bit or ChipType.BusTerminus_4Bit or ChipType.BusTerminus_8Bit;
+		public static bool IsBusTerminusType(ChipType type) => type is ChipType.BusTerminus_1Bit or ChipType.BusTerminus_4Bit or ChipType.BusTerminus_8Bit or ChipType.BusTerminus_16Bit;
 
 		public static bool IsRomType(ChipType type) => type == ChipType.Rom_256x16;
 
@@ -86,6 +93,7 @@ namespace DLS.Description
 				ChipType.Bus_1Bit => ChipType.BusTerminus_1Bit,
 				ChipType.Bus_4Bit => ChipType.BusTerminus_4Bit,
 				ChipType.Bus_8Bit => ChipType.BusTerminus_8Bit,
+				ChipType.Bus_16Bit => ChipType.BusTerminus_16Bit,
                 _ => throw new Exception("No corresponding bus terminus found for type: " + type)
 			};
 		}
@@ -99,6 +107,7 @@ namespace DLS.Description
 					PinBitCount.Bit1 => ChipType.In_1Bit,
 					PinBitCount.Bit4 => ChipType.In_4Bit,
 					PinBitCount.Bit8 => ChipType.In_8Bit,
+					PinBitCount.Bit16 => ChipType.In_16Bit,
                     _ => throw new Exception("No input pin type found for bitcount: " + numBits)
 				};
 			}
@@ -108,6 +117,7 @@ namespace DLS.Description
 				PinBitCount.Bit1 => ChipType.Out_1Bit,
 				PinBitCount.Bit4 => ChipType.Out_4Bit,
 				PinBitCount.Bit8 => ChipType.Out_8Bit,
+				PinBitCount.Bit16 => ChipType.Out_16Bit,
                 _ => throw new Exception("No output pin type found for bitcount: " + numBits)
 			};
 		}
@@ -122,6 +132,8 @@ namespace DLS.Description
 				ChipType.Out_4Bit => (false, true, PinBitCount.Bit4),
 				ChipType.In_8Bit => (true, false, PinBitCount.Bit8),
 				ChipType.Out_8Bit => (false, true, PinBitCount.Bit8),
+				ChipType.In_16Bit => (true, false, PinBitCount.Bit16),
+				ChipType.Out_16Bit => (false, true, PinBitCount.Bit16),
 				_ => (false, false, PinBitCount.Bit1)
 			};
 		}

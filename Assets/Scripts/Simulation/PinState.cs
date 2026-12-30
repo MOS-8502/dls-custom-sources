@@ -18,7 +18,7 @@ namespace DLS.Simulation
 
 		public static void Set(ref uint state, ushort bitStates, ushort tristateFlags)
 		{
-			state = (uint)(bitStates | (tristateFlags << 16));
+			state = (uint)(bitStates | ((uint)tristateFlags << 16));
 		}
 
 		public static void Set(ref uint state, uint other) => state = other;
@@ -53,6 +53,32 @@ namespace DLS.Simulation
 		{
 			ushort bitStates = (ushort)(GetBitStates(a) | (GetBitStates(b) << 4));
 			ushort tristateFlags = (ushort)((GetTristateFlags(a) & 0b1111) | ((GetTristateFlags(b) & 0b1111) << 4));
+			Set(ref state, bitStates, tristateFlags);
+		}
+		
+		public static void Set8BitFrom16BitSource(ref uint state, uint source16bit, bool firstByte)
+		{
+			ushort sourceBitStates = GetBitStates(source16bit);
+			ushort sourceTristateFlags = GetTristateFlags(source16bit);
+
+			if (firstByte)
+			{
+				// Młodszy bajt (LSB: bity 0..7)
+				const ushort mask = 0xFF;
+				Set(ref state, (ushort)(sourceBitStates & mask), (ushort)(sourceTristateFlags & mask));
+			}
+			else
+			{
+				// Starszy bajt (MSB: bity 8..15)
+				Set(ref state, (ushort)((sourceBitStates >> 8) & 0xFF), (ushort)((sourceTristateFlags >> 8) & 0xFF));
+			}
+		}
+
+		public static void Set16BitFrom8BitSources(ref uint state, uint a, uint b)
+		{
+			// a = młodszy bajt (bity 0..7), b = starszy bajt (bity 8..15)
+			ushort bitStates = (ushort)((GetBitStates(a) & 0xFF) | ((GetBitStates(b) & 0xFF) << 8));
+			ushort tristateFlags = (ushort)((GetTristateFlags(a) & 0xFF) | ((GetTristateFlags(b) & 0xFF) << 8));
 			Set(ref state, bitStates, tristateFlags);
 		}
 

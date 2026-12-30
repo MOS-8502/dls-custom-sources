@@ -610,6 +610,23 @@ namespace DLS.Simulation
 					break;
 				}
 				// ---- Custom ----
+				case ChipType.Split_16To8Bit:
+				{
+					SimPin in16 = chip.InputPins[0];
+					SimPin out8A = chip.OutputPins[0]; // MSB (bity 8..15)
+					SimPin out8B = chip.OutputPins[1]; // LSB (bity 0..7)
+					PinState.Set8BitFrom16BitSource(ref out8A.State, in16.State, false);
+					PinState.Set8BitFrom16BitSource(ref out8B.State, in16.State, true);
+					break;
+				}
+				case ChipType.Merge_8To16Bit:
+				{
+					SimPin in8A = chip.InputPins[0]; // MSB (bity 8..15)
+					SimPin in8B = chip.InputPins[1]; // LSB (bity 0..7)
+					SimPin out16 = chip.OutputPins[0];
+					PinState.Set16BitFrom8BitSources(ref out16.State, in8B.State, in8A.State);
+					break;
+				}
 				case ChipType.FastRegister_8Bit:
 				{
 					uint dataInPin = chip.InputPins[0].State;

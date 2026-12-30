@@ -13,6 +13,7 @@ namespace DLS.Graphics
 		public const float PinHeight1Bit = 0.185f;
 		public const float PinHeight4Bit = 0.3f;
 		public const float PinHeight8Bit = 0.43f;
+		public const float PinHeight16Bit = 0.85f;
 		public const float PinRadius = PinHeight1Bit / 2;
 
 		public const FontType FontBold = FontType.JetbrainsMonoBold;
@@ -31,7 +32,9 @@ namespace DLS.Graphics
 		public const float DevPinStateDisplayOutline = 0.0175f;
 		public const float DevPinHandleWidth = DevPinStateDisplayRadius * 0.64f;
 		public const float MultiBitPinStateDisplaySquareSize = 0.21f;
-
+		public const float Bit16PinBitCellWidth = MultiBitPinStateDisplaySquareSize * 0.52f;
+		public const float Bit16PinNibbleGap = 0.045f;
+		
 		// ---- UI draw settings ----
 		public const float PanelUIPadding = 1.15f * 2;
 		public const float SpacingUnitUI = 0.5f;

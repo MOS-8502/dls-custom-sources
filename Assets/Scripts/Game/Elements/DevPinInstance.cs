@@ -42,11 +42,16 @@ namespace DLS.Game
 				PinBitCount.Bit1 => new Vector2Int(1, 1),
 				PinBitCount.Bit4 => new Vector2Int(2, 2),
 				PinBitCount.Bit8 => new Vector2Int(4, 2),
+				PinBitCount.Bit16 => new Vector2Int(16, 1),
 				_ => throw new Exception("Bit count not implemented")
 			};
 			StateGridSize = BitCount switch
 			{
 				PinBitCount.Bit1 => Vector2.one * (DevPinStateDisplayRadius * 2 + DevPinStateDisplayOutline * 2),
+				PinBitCount.Bit16 => new Vector2(
+					16 * Bit16PinBitCellWidth + 3 * Bit16PinNibbleGap + DevPinStateDisplayOutline * 2,
+					3 * MultiBitPinStateDisplaySquareSize + DevPinStateDisplayOutline * 2
+				),
 				_ => (Vector2)StateGridDimensions * MultiBitPinStateDisplaySquareSize + Vector2.one * DevPinStateDisplayOutline
 			};
 		}
@@ -58,6 +63,13 @@ namespace DLS.Game
 		{
 			get
 			{
+				if (BitCount == PinBitCount.Bit16)
+				{
+					float minWorldDst = DevPinHandleWidth / 2 + 0.065f + StateGridSize.x + GridSize * 1.15f;
+					int gridDst16 = Mathf.CeilToInt(minWorldDst / GridSize);
+					return HandlePosition + faceDir * (GridSize * gridDst16);
+				}
+				
 				int gridDst = BitCount is PinBitCount.Bit1 or PinBitCount.Bit4 ? 6 : 9;
 				return HandlePosition + faceDir * (GridSize * gridDst);
 			}
